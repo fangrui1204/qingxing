@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="description" content="一份不替你做决定的关系自查工具。">
+<meta name="theme-color" content="#F5EFE4">
+<title>关系清醒问卷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5EFE4;
+    --paper-deep: #EDE5D3;
+    --ink: #2A241D;
+    --ink-soft: #5C5247;
+    --mute: #8B8175;
+    --muter: #B5AC9E;
+    --rule: #DDD2BE;
+    --rule-soft: #E8E0CF;
+    --accent: #5D6B5B;
+    --accent-soft: #8FA48D;
+    --warn: #A35B45;
+    --warn-soft: #C58973;
+
+    --serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', serif;
+    --sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+    --num: 'EB Garamond', Georgia, serif;
+
+    --col: 600px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    line-height: 1.75;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+  }
+
+  body {
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(180, 165, 130, 0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 90%, rgba(120, 130, 110, 0.05) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  ::selection { background: var(--accent-soft); color: var(--paper); }
+
+  .app {
+    max-width: var(--col);
+    margin: 0 auto;
+    padding: 32px 24px 96px;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  @media (min-width: 640px) {
+    .app { padding: 56px 32px 120px; }
+  }
+
+  /* ============ MASTHEAD ============ */
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 56px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .mast-title {
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--ink-soft);
+  }
+
+  .mast-version {
+    font-family: var(--num);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--mute);
+  }
+
+  /* ============ PROGRESS ============ */
+  .progress {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 48px;
+    font-family: var(--num);
+    font-size: 13px;
+    color: var(--mute);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 1px;
+    background: var(--rule-soft);
+    position: relative;
+  }
+
+  .progress-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--accent);
+    width: 0;
+    transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .progress-label {
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+
+  /* ============ SCREEN ============ */
+  .screen {
+    display: none;
+    animation: fadeIn 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============ TYPOGRAPHY ============ */
+  h1.display {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(34px, 7.5vw, 48px);
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    margin: 0 0 28px;
+    color: var(--ink);
+  }
+
+  h2.section {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(26px, 6vw, 34px);
+    line-height: 1.4;
+    margin: 0 0 14px;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+
+  .module-num {
+    font-family: var(--num);
+    font-style: italic;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: block;
+    font-weight: 500;
+  }
+
+  .lede {
+    font-size: 17px;
+    line-height: 1.85;
+    color: var(--ink-soft);
+    margin: 0 0 24px;
+  }
+
+  .meta {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--mute);
+    font-style: italic;
+  }
+
+  p { margin: 0 0 16px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ============ EMPHASIS ============ */
+  /* The signature element: highlight key phrases with a soft sage marker.
+     Using text-decoration so the highlight tracks the text size, not line-height. */
+  em {
+    font-style: normal;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration-line: underline;
+    text-decoration-color: rgba(143, 164, 141, 0.42);
+    text-decoration-thickness: 0.5em;
+    text-underline-offset: -0.18em;
+    text-decoration-skip-ink: none;
+    /* Fallback for older renderers: use background-size / no-repeat band */
+    background: linear-gradient(rgba(143, 164, 141, 0.34), rgba(143, 164, 141, 0.34)) no-repeat;
+    background-size: 100% 0.5em;
+    background-position: 0 88%;
+    padding: 0 2px;
+    margin: 0 -2px;
+  }
+
+  /* Browsers that support text-decoration-thickness will use that and
+     skip the background fallback to avoid double-stacking */
+  @supports (text-decoration-thickness: 0.5em) {
+    em { background: none; padding: 0; margin: 0; }
+  }
+
+  /* When em sits inside a heading, dial it up slightly */
+  h1 em, h2 em {
+    text-decoration-color: rgba(143, 164, 141, 0.5);
+  }
+  @supports not (text-decoration-thickness: 0.5em) {
+    h1 em, h2 em {
+      background-image: linear-gradient(rgba(143, 164, 141, 0.4), rgba(143, 164, 141, 0.4));
+    }
+  }
+
+  /* Strong as a secondary emphasis - just bolder ink, no highlight */
+  strong { font-weight: 600; color: var(--ink); }
+
+  /* ============ INTRO ============ */
+  .intro-mark {
+    font-family: var(--serif);
+    font-size: 32px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 32px;
+    opacity: 0.7;
+  }
+
+  .intro-list {
+    margin: 32px 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .intro-list li {
+    position: relative;
+    padding-left: 20px;
+    margin-bottom: 8px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  .intro-list li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--muter);
+  }
+
+  /* ============ BUTTONS ============ */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    padding: 14px 28px;
+    cursor: pointer;
+    transition: all 200ms ease;
+    border-radius: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+  }
+
+  .btn:hover, .btn:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+    outline: none;
+  }
+
+  .btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .btn:disabled:hover {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-primary:hover, .btn-primary:focus-visible {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .btn-arrow::after {
+    content: '→';
+    font-family: var(--num);
+    transition: transform 250ms ease;
+  }
+
+  .btn-arrow:hover::after { transform: translateX(4px); }
+
+  .btn-link {
+    appearance: none;
+    background: none;
+    border: none;
+    color: var(--mute);
+    font-family: var(--sans);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px 0;
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 4px;
+    transition: color 200ms ease;
+  }
+
+  .btn-link:hover { color: var(--accent); }
+
+  /* ============ CHOICE GROUP (A/B/C) ============ */
+  .choice-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 32px 0;
+  }
+
+  .choice {
+    appearance: none;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 22px 26px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 16px;
+    color: var(--ink);
+    line-height: 1.6;
+    transition: all 200ms ease;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .choice:hover {
+    border-color: var(--accent);
+    background: var(--paper-deep);
+  }
+
+  .choice-letter {
+    font-family: var(--num);
+    font-style: italic;
+    font-size: 26px;
+    color: var(--accent);
+    flex-shrink: 0;
+    line-height: 1.2;
+    font-weight: 500;
+    min-width: 22px;
+  }
+
+  /* ============ QUESTION ============ */
+  .question {
+    margin: 32px 0;
+    padding: 28px 0;
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .question:first-of-type { border-top: none; padding-top: 8px; }
+
+  .q-num {
+    font-family: var(--num);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--mute);
+    margin-bottom: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .q-text {
+    font-size: 18px;
+    line-height: 1.8;
+    color: var(--ink);
+    margin: 0 0 24px;
+    font-weight: 400;
+  }
+
+  /* ============ SCALE 1-5 ============ */
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .scale-btn {
+    appearance: none;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-family: var(--num);
+    font-size: 16px;
+    padding: 14px 0;
+    cursor: pointer;
+    transition: all 180ms ease;
+    min-height: 48px;
+  }
+
+  .scale-btn:hover {
+    border-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .scale-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--paper);
+  }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--mute);
+    font-style: italic;
+  }
+
+  /* ============ NAV (continue/back) ============ */
+  .nav {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .nav-status {
+    font-size: 13px;
+    color: var(--mute);
+    font-style: italic;
+  }
+
+  /* ============ NOTE BOX ============ */
+  .note {
+    background: var(--paper-deep);
+    border-left: 3px solid var(--accent);
+    padding: 22px 26px;
+    margin: 32px 0;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+
+  .note.warn {
+    border-left-color: var(--warn);
+    background: rgba(163, 91, 69, 0.06);
+  }
+
+  .note strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ============ RESULT PAGE ============ */
+  .result-mark {
+    font-family: var(--num);
+    font-style: italic;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .result-type-num {
+    font-family: var(--num);
+    font-style: italic;
+    font-size: clamp(96px, 22vw, 140px);
+    line-height: 0.95;
+    color: var(--accent-soft);
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+    display: block;
+    font-weight: 400;
+  }
+
+  .result-name {
+    font-family: var(--serif);
+    font-size: clamp(32px, 7.5vw, 46px);
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0 0 28px;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+
+  .result-summary {
+    font-size: 18px;
+    line-height: 1.85;
+    color: var(--ink);
+    margin: 0 0 36px;
+    padding: 24px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--serif);
+    font-weight: 400;
+  }
+
+  .result-section {
+    margin: 36px 0;
+  }
+
+  .result-section h3 {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0 0 14px;
+    letter-spacing: 0.02em;
+  }
+
+  .result-section p {
+    font-size: 16px;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .result-section ol, .result-section ul {
+    margin: 0;
+    padding-left: 24px;
+    color: var(--ink-soft);
+    line-height: 1.85;
+  }
+
+  .result-section ol li, .result-section ul li {
+    margin-bottom: 8px;
+  }
+
+  /* ============ SCORE TABLE ============ */
+  .score-table {
+    margin: 24px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 14px;
+  }
+
+  .score-name { color: var(--ink-soft); }
+  .score-name small { color: var(--mute); margin-left: 8px; }
+
+  .score-val {
+    font-family: var(--num);
+    font-size: 18px;
+    color: var(--ink);
+  }
+
+  .score-val.high {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ============ OPEN QUESTION ============ */
+  .open-q {
+    margin: 32px 0;
+  }
+
+  .open-q label {
+    display: block;
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--ink);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+
+  .open-q textarea {
+    width: 100%;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 16px;
+    min-height: 100px;
+    resize: vertical;
+    border-radius: 0;
+    transition: border-color 200ms ease;
+  }
+
+  .open-q textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* ============ FOOTER ============ */
+  .foot-note {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule-soft);
+    font-size: 12px;
+    color: var(--mute);
+    text-align: center;
+    font-style: italic;
+    line-height: 1.7;
+  }
+
+  /* ============ DIVIDER ============ */
+  .divider {
+    display: flex;
+    align-items: center;
+    margin: 40px 0;
+    color: var(--muter);
+    font-family: var(--num);
+    font-style: italic;
+    font-size: 14px;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  .divider::before { margin-right: 16px; }
+  .divider::after { margin-left: 16px; }
+
+  /* mobile tweaks */
+  @media (max-width: 480px) {
+    .scale-btn { font-size: 15px; padding: 12px 0; }
+    .question { margin: 24px 0; padding: 20px 0; }
+    .nav { flex-direction: column; align-items: stretch; }
+    .nav .btn { justify-content: center; }
+    .nav-status { text-align: center; order: -1; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <div class="mast-title">关 系 清 醒 问 卷</div>
+    <div class="mast-version">v0.3</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress" id="progress" style="display:none;">
+    <span class="progress-label" id="progress-label">前置</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <!-- ============ INTRO ============ -->
+  <section class="screen active" id="screen-intro">
+    <div class="intro-mark">○</div>
+    <h1 class="display">在做出关系决定之前，<br><em>先恢复一点清醒</em>。</h1>
+    <p class="lede">
+      这份问卷不告诉你该不该复合、该不该放下、谁对谁错、对方到底爱不爱你。
+    </p>
+    <p class="lede">
+      它<em>只做一件事</em>——帮你把混乱拆开，看清你<em>此刻真正需要处理的，是哪一层</em>。
+    </p>
+    <ul class="intro-list">
+      <li>大约需要 <strong>8–12 分钟</strong></li>
+      <li>共 27 题，可以中途返回修改</li>
+      <li>所有答案<strong>只保存在这个页面</strong>，不会上传到任何地方</li>
+    </ul>
+    <div style="margin-top: 40px;">
+      <button class="btn btn-primary btn-arrow" onclick="go('state-check')">开始</button>
+    </div>
+  </section>
+
+  <!-- ============ STATE CHECK ============ -->
+  <section class="screen" id="screen-state-check">
+    <span class="module-num">填写之前 · 一</span>
+    <h2 class="section">你现在的状态大致是？</h2>
+    <p class="meta">如实选择即可。这一步只用来判断接下来给你完整版还是快速版，不会改变后面的题目。</p>
+    <div class="choice-group">
+      <button class="choice" onclick="setState('A')">
+        <span class="choice-letter">A</span>
+        <span>相对平静，或有些情绪但仍能思考。</span>
+      </button>
+      <button class="choice" onclick="setState('B')">
+        <span class="choice-letter">B</span>
+        <span>疲惫 / 刚哭过 / 凌晨 / 喝了酒 / 几小时没吃东西。</span>
+      </button>
+      <button class="choice" onclick="setState('C')">
+        <span class="choice-letter">C</span>
+        <span>情绪非常激烈，几乎无法集中注意力。</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ STATE-CHECK ROUTING (B/C) ============ -->
+  <section class="screen" id="screen-state-route">
+    <span class="module-num">填写之前 · 一</span>
+    <h2 class="section">建议你先做 <em>3 题快速版</em>。</h2>
+    <p class="lede">
+      在你刚才描述的状态下填完整问卷，分数会<em>更接近此刻的痛苦强度</em>，而不是你真实的处境。
+    </p>
+    <p class="lede">
+      快速版只问三题，帮你判断<em>接下来 24 小时该不该做关系决定</em>。
+    </p>
+    <div class="nav">
+      <button class="btn-link" onclick="go('safety-check')">仍然继续完整版</button>
+      <button class="btn btn-primary btn-arrow" onclick="go('quick-1')">做快速版</button>
+    </div>
+  </section>
+
+  <!-- ============ QUICK VERSION ============ -->
+  <section class="screen" id="screen-quick-1">
+    <span class="module-num">快速版 · 一</span>
+    <h2 class="section">第 1 题</h2>
+    <div class="question" style="border:none; padding-top:0;">
+      <div class="q-text">此刻，我能不能<em>在不联系对方的前提下</em>，先睡一觉、吃一顿饭、或找一个真人说话？</div>
+      <div class="scale" id="quick-Q1-scale" data-key="quick.Q1"></div>
+      <div class="scale-labels">
+        <span>完全做不到</span>
+        <span>完全可以</span>
+      </div>
+    </div>
+    <div class="nav">
+      <span class="nav-status" id="quick-1-status"></span>
+      <button class="btn btn-arrow" id="quick-1-next" disabled onclick="go('quick-2')">下一题</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-quick-2">
+    <span class="module-num">快速版 · 二</span>
+    <h2 class="section">第 2 题</h2>
+    <div class="question" style="border:none; padding-top:0;">
+      <div class="q-text">我现在想做的事情（联系 / 拉黑 / 复合 / 彻底告别），是出于<em>「我清楚地想这样」</em>，还是出于<em>「我必须立刻让痛苦停下来」</em>？</div>
+      <div class="scale" id="quick-Q2-scale" data-key="quick.Q2"></div>
+      <div class="scale-labels">
+        <span>只为止痛</span>
+        <span>清楚地想这样</span>
+      </div>
+    </div>
+    <div class="nav">
+      <span class="nav-status" id="quick-2-status"></span>
+      <button class="btn btn-arrow" id="quick-2-next" disabled onclick="go('quick-3')">下一题</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-quick-3">
+    <span class="module-num">快速版 · 三</span>
+    <h2 class="section">第 3 题</h2>
+    <div class="open-q" style="margin-top:24px;">
+      <label>如果接下来 24 小时什么都不做，最坏的结果是什么？这个结果是<em>真的不可承受</em>，还是我<em>只是害怕承受</em>？</label>
+      <textarea id="quick-Q3" placeholder="可以不写完整。哪怕只写一两句也可以。" oninput="state.quick.Q3 = this.value"></textarea>
+    </div>
+    <p class="meta" style="margin-top:16px;">这一题没有评分。它的作用是让你停下来，把答案从脑内拿到纸上。</p>
+    <div class="nav">
+      <button class="btn btn-arrow" onclick="showQuickResult()">看结果</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-quick-result">
+    <div class="result-mark">快速版结果</div>
+    <h2 class="result-name" id="quick-result-name">—</h2>
+    <div id="quick-result-body"></div>
+    <div class="divider">○</div>
+    <p class="lede" style="font-size:15px;">
+      想做完完整版？那是另一个 24 题的工具，包含安全、状态、感情、关系结构、自我审判、新现实清晰度六个层面。
+    </p>
+    <div class="nav">
+      <button class="btn-link" onclick="restart()">重新开始</button>
+      <button class="btn" onclick="go('safety-check')">继续做完整版</button>
+    </div>
+  </section>
+
+  <!-- ============ SAFETY CHECK ============ -->
+  <section class="screen" id="screen-safety-check">
+    <span class="module-num">填写之前 · 二</span>
+    <h2 class="section">在进入正式模块之前，<br>先回答这两题。</h2>
+    <p class="meta">这两题用于判断这份问卷的逻辑是否适合你当前的处境。</p>
+
+    <div class="question">
+      <div class="q-num">S1</div>
+      <div class="q-text">在这段关系里，我经历过<em>被持续贬低、孤立、监控、控制</em>，或<em>人身 / 性方面的伤害</em>。</div>
+      <div class="scale" data-key="safety.S1"></div>
+      <div class="scale-labels"><span>完全不符合</span><span>非常符合</span></div>
+    </div>
+
+    <div class="question">
+      <div class="q-num">S2</div>
+      <div class="q-text">当我表达不满、想暂停接触或想离开时，对方会用<em>威胁、自伤、施压</em>等方式让我无法离开。</div>
+      <div class="scale" data-key="safety.S2"></div>
+    </div>
+
+    <div class="nav">
+      <span class="nav-status" id="safety-status">两题都答完后继续</span>
+      <button class="btn btn-arrow" id="safety-next" disabled onclick="afterSafety()">继续</button>
+    </div>
+  </section>
+
+  <!-- ============ SAFETY STOP ============ -->
+  <section class="screen" id="screen-safety-stop">
+    <div class="result-mark" style="color:var(--warn);">建议暂停问卷</div>
+    <h2 class="result-name">你现在面对的，<br>可能<em>不只是「关系结构问题」</em>。</h2>
+
+    <div class="note warn">
+      <p>这份问卷接下来的逻辑（识别结构、考虑靠近、构建新现实）<strong>并不适合在这种处境下使用</strong>——因为它会让你继续把焦点放在「我怎么把关系想清楚」，而你<em>真正需要的是先把自己放到一个安全的位置</em>。</p>
+    </div>
+
+    <div class="result-section">
+      <h3>请优先考虑这些方向</h3>
+      <ul>
+        <li>联系一个你信任的、<strong>不在这段关系里</strong>的人——朋友、家人、同事都可以。</li>
+        <li>如果有可能，与心理咨询师或医生预约一次正式的谈话。</li>
+        <li>当地针对家庭暴力、性侵犯、亲密关系暴力的支持机构通常提供保密热线。</li>
+        <li>如果存在直接的人身威胁，请优先考虑报警或寻求警方协助。</li>
+      </ul>
+    </div>
+
+    <p class="lede" style="font-size:15px; margin-top:32px;">
+      你不一定要完全离开这段关系才能寻求帮助。<em>任何一个能让你听见自己声音的外部接触，都是有意义的第一步</em>。
+    </p>
+
+    <div class="nav">
+      <button class="btn-link" onclick="go('module-1')">仍然继续问卷</button>
+      <button class="btn" onclick="restart()">回到开头</button>
+    </div>
+  </section>
+
+  <!-- ============ MODULES (rendered by JS) ============ -->
+  <section class="screen" id="screen-module"></section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="screen" id="screen-result"></section>
+
+  <!-- ============ OPEN QUESTIONS ============ -->
+  <section class="screen" id="screen-open">
+    <span class="module-num">最后</span>
+    <h2 class="section">三个开放问题</h2>
+    <p class="meta">不要急着写标准答案。只写你此刻最真实的版本，哪怕只写一两句。</p>
+
+    <div class="open-q">
+      <label>1. 我现在最需要处理的，不是对方，而是：</label>
+      <textarea id="open-1" placeholder="" oninput="state.open[0] = this.value"></textarea>
+    </div>
+
+    <div class="open-q">
+      <label>2. 这段关系里，我最不想再复刻的旧模式是：</label>
+      <textarea id="open-2" placeholder="" oninput="state.open[1] = this.value"></textarea>
+    </div>
+
+    <div class="open-q">
+      <label>3. 如果我重新靠近，我希望新的现实具体新在：</label>
+      <textarea id="open-3" placeholder="" oninput="state.open[2] = this.value"></textarea>
+    </div>
+
+    <div class="nav">
+      <button class="btn-link" onclick="restart()">重新开始</button>
+      <button class="btn btn-arrow" onclick="go('end')">完成</button>
+    </div>
+  </section>
+
+  <!-- ============ END ============ -->
+  <section class="screen" id="screen-end">
+    <div class="intro-mark">○</div>
+    <h1 class="display">就到这里。</h1>
+    <p class="lede">
+      你<em>不需要立刻做出任何决定</em>。这份问卷的目的只是让你看清当下重点，剩下的可以慢慢来。
+    </p>
+    <p class="lede" style="font-size:15px; color:var(--mute);">
+      关闭这个页面之后，所有答案都会被清除。如果你想保留，请在关闭前手动复制下来。
+    </p>
+    <div class="nav">
+      <button class="btn-link" onclick="restart()">重新开始</button>
+    </div>
+  </section>
+
+  <div class="foot-note">
+    一份不替你做决定的工具 ・ 答案不离开本页面
+  </div>
+
+</div>
+
+<script>
+// =================== STATE ===================
+const state = {
+  screen: 'intro',
+  history: [],
+  stateCheck: null,
+  safety: { S1: null, S2: null },
+  modules: { 1: [null,null,null,null,null], 2: [null,null,null,null,null],
+             3: [null,null,null,null,null], 4: [null,null,null,null,null],
+             5: [null,null,null,null,null] },
+  quick: { Q1: null, Q2: null, Q3: '' },
+  open: ['', '', '']
+};
+
+// =================== DATA ===================
+const moduleData = {
+  1: {
+    title: '状态稳定度',
+    sub: '分数越高 = 越值得先稳定，再做关系决定',
+    intro: '这个模块用于判断：你现在是否适合做关系决定。痛苦状态下，大脑容易把「熟悉」误判成「安全」，把「缓解痛苦」误判成「必须行动」。',
+    questions: [
+      '最近一周，我的<em>睡眠、饮食、注意力或日常节律</em>明显受到这段关系影响。',
+      '我会<em>反复查看</em>对方动态、聊天记录、朋友圈、社交账号或共同痕迹。',
+      '对方的一个反应，可以<em>明显影响我一整天</em>的状态。',
+      '我经常在<em>夜晚、疲惫、孤独或身体状态差</em>的时候特别想联系对方。',
+      '我会觉得<em>只有对方回应我，我才能真正平静下来</em>。'
+    ]
+  },
+  2: {
+    title: '情感事实识别',
+    sub: '分数越高 = 越能承认真实在意，而不是粗暴否定自己',
+    intro: '这一部分不是劝你放下，也不是鼓励你回去。它只是帮你承认：你真实在意什么。感情真实，不代表必须行动；但感情真实，也不应该被粗暴否定。',
+    questions: [
+      '<em>不带内疚、补偿和证明</em>，我依然想靠近这个人。',
+      '我怀念的不只是这个人，也包括<em>在关系里那个被看见、被允许存在的自己</em>。',
+      '我能分辨：<em>我想靠近对方，和我想缓解痛苦，是两件不同的事</em>。',
+      '我不想用「我只是孤独」「我只是上头」「我只是执念」来<em>否定自己真实的在意</em>。',
+      '我能接受：<em>我对一个人仍有感情，但这不自动等于我们适合重新进入关系</em>。'
+    ]
+  },
+  3: {
+    title: '关系结构识别',
+    sub: '分数越高 = 关系结构问题越需要被单独看见',
+    intro: '一个人有吸引力，不代表一段关系有承载力。一段连接真实，不代表现实结构健康。',
+    questions: [
+      '我们之间经常靠<em>猜测、试探、沉默或脑补</em>来维持关系。',
+      '出现冲突后，我们<em>缺少稳定的修复机制</em>。',
+      '我经常承担<em>过多解释、补偿、道歉或维系关系的责任</em>。',
+      '我容易<em>把对方的态度当成自己价值的判决</em>。',
+      '我们之间有真实连接，但<em>现实条件或相处方式长期承接不了</em>这份连接。'
+    ]
+  },
+  4: {
+    title: '自我审判识别',
+    sub: '分数越高 = 越容易把关系痛苦变成对自己的反复处刑',
+    intro: '看见自己做错了，不等于判自己永远不配被善待。承担责任是具体修复，自我惩罚是反复处刑。',
+    questions: [
+      '我经常把具体错误上升成<em>「我这个人不值得被爱」</em>。',
+      '我觉得自己做错了，就<em>不配再被善待</em>。',
+      '即使别人原谅我，我也<em>很难真正收下</em>。',
+      '当朋友说<em>「你没那么糟」</em>时，我会反驳他们，举出更多自己的错处。',
+      '我分不清<em>「承担责任」</em>和<em>「惩罚自己」</em>——后者会让我感到<em>道德上的安心</em>。'
+    ]
+  },
+  5: {
+    title: '新现实清晰度',
+    sub: '分数越高 = 越能说出「不复刻过去」具体长什么样',
+    intro: '这个模块测的不是态度或愿望，而是你能不能说出具体内容。「我希望不一样」可以靠真诚获得高分，但不一定意味着你想清楚了。给自己打分的标准是：如果现在让我说出来，我能说出多少。',
+    questions: [
+      '我能<em>至少具体说出三个</em>「过去关系里我不想再复刻的模式」，每一个都能用一两句话描述清楚。',
+      '我能描述<em>一种「过去我们处理冲突的典型方式」</em>，并能说出新的方式具体应该长什么样。',
+      '我能说出<em>至少两件</em>「如果重新靠近，对方需要做出的具体改变」，而不是只能说「对方应该更爱我」。',
+      '我能说出<em>至少两件</em>「如果重新靠近，我自己需要做出的具体改变」，而不是只能说「我应该更好」。',
+      '我能描述：<em>在没有对方回应的情况下，我未来一周的生活具体是什么样的</em>（睡眠、吃饭、工作、社交）。'
+    ]
+  }
+};
+
+const resultTypes = {
+  1: {
+    num: '01',
+    name: '高痛苦待稳定型',
+    summary: '你现在最需要的不是立刻做关系判断，而是<em>先稳定状态</em>。',
+    sections: [
+      { h: '当前提醒', body: '<p>痛苦状态下，大脑会把<em>「熟悉」误判成「安全」</em>，把<em>「缓解痛苦」误判成「必须行动」</em>。这个时候做出的关系决定——无论是复合、告别、还是删除联系方式——都更接近<em>止痛行为，而不是清醒选择</em>。</p>' },
+      { h: '建议', body: '<p>接下来 72 小时内，<strong>不做重大关系决定</strong>。优先做四件事：</p><ol><li>睡一觉。</li><li>好好吃一顿饭。</li><li>做一次轻度运动或出门散步。</li><li>找一个真实的人说话，而不是只在脑内反复推演。</li></ol>' }
+    ]
+  },
+  2: {
+    num: '02',
+    name: '自我审判过载型',
+    summary: '你现在可能不是不负责任，而是把<em>「承担责任」变成了「惩罚自己」</em>。',
+    sections: [
+      { h: '区分这两件事', body: '<p><strong>承担责任</strong>：看见具体错误，愿意修复，接受后果，改变未来行为。</p><p><strong>自我惩罚</strong>：反复处刑自己，但不一定带来改变——它换来的是<em>道德上的安心，不是真实的修复</em>。</p>' },
+      { h: '建议', body: '<p>把问题从「我是不是很差」改成四个具体问题：</p><ol><li>我具体做错了什么？</li><li>我可以具体修复什么？</li><li>有哪些后果我需要接受？</li><li>下一次我希望自己怎么做？</li></ol>' }
+    ]
+  },
+  3: {
+    num: '03',
+    name: '关系结构混乱型',
+    summary: '你需要看的不只是「还爱不爱」，而是<em>这段关系有没有能力承接这份喜欢</em>。',
+    sections: [
+      { h: '一个人的重量，不等于一段关系的承载力', body: '<p>两个人之间不是没有感情，而是<em>不知道怎么相处</em>。冲突之后缺少修复机制，关系里充满猜测、沉默、试探和脑补，一个人承担了过多解释、补偿或维系。</p>' },
+      { h: '建议', body: '<p>请写下这三个问题的回答：</p><ol><li>我们的主要问题是感情不足，还是<em>结构承载不足</em>？</li><li>我们有没有稳定的冲突修复方式？</li><li>如果重新靠近，哪些现实条件必须被重新讨论？</li></ol>' }
+    ]
+  },
+  4: {
+    num: '04',
+    name: '未完成表达型',
+    summary: '你可能需要的，不是立刻复合，也不是彻底压下感情，而是<em>一次清楚、克制、不索取结果的表达</em>。',
+    sections: [
+      { h: '表达不是为了逼对方回应', body: '<p>表达是为了<em>把真实放回语言里</em>。把那些只在脑内反复推演的话拿到外面来，本身就是一种处理。</p>' },
+      { h: '表达之前，先写清楚三件事', body: '<ol><li>我想表达的<strong>事实</strong>是什么？</li><li>我<strong>不想向对方索取</strong>什么？</li><li>无论对方回应如何，我<strong>如何把自己带回生活</strong>？</li></ol>' }
+    ]
+  },
+  5: {
+    num: '05',
+    name: '新现实不明确型',
+    summary: '你并不一定要放下，但现在<em>还不适合贸然重新进入关系</em>——因为「新的现实」还没有成型。',
+    sections: [
+      { h: '靠近之前，先有形状', body: '<p>你还想靠近，承认对方在你心里有重量。但你说不清如果重新靠近，和过去到底有什么不同。在这种状态下靠近，<em>很容易只是复刻</em>。</p>' },
+      { h: '先不问「我要不要回去」，先把这三句话补完', body: '<ul><li>如果我重新靠近，我最不想再变成的那个自己是：__________。</li><li>如果这段关系有新的可能，它至少不能再靠 __________ 来维持。</li><li>如果我真的想靠近，我希望自己带着 __________ 靠近，而不是带着 __________ 靠近。</li></ul>' }
+    ]
+  },
+  mixed: {
+    num: '〇',
+    name: '没有单一突出的类型',
+    summary: '你的情况比较平均——<em>没有任何模块明显高于其他</em>。',
+    sections: [
+      { h: '这意味着什么', body: '<p>你的状态、感情、关系结构、自我评价都在中等区间。这通常是一个相对清醒的位置——不至于被痛苦接管，也没有把痛苦变成自我惩罚。</p><p>建议看一下下面的分数表，把你最关心的那个模块对应的类型读一遍——具体描述往往比分数本身更能告诉你接下来该看哪里。</p>' }
+    ]
+  }
+};
+
+// =================== NAVIGATION ===================
+function go(target) {
+  const cur = document.querySelector('.screen.active');
+  if (cur) cur.classList.remove('active');
+
+  // route module screens
+  if (target.startsWith('module-')) {
+    const n = parseInt(target.split('-')[1]);
+    renderModule(n);
+    document.getElementById('screen-module').classList.add('active');
+    state.screen = target;
+  } else if (target === 'result') {
+    renderResult();
+    document.getElementById('screen-result').classList.add('active');
+    state.screen = target;
+  } else {
+    const next = document.getElementById('screen-' + target);
+    if (next) {
+      next.classList.add('active');
+      state.screen = target;
+    }
+  }
+
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setState(letter) {
+  state.stateCheck = letter;
+  if (letter === 'A') {
+    go('safety-check');
+  } else {
+    go('state-route');
+  }
+}
+
+function afterSafety() {
+  if (state.safety.S1 >= 4 || state.safety.S2 >= 4) {
+    go('safety-stop');
+  } else {
+    go('module-1');
+  }
+}
+
+function restart() {
+  state.history = [];
+  state.stateCheck = null;
+  state.safety = { S1: null, S2: null };
+  state.modules = { 1: [null,null,null,null,null], 2: [null,null,null,null,null],
+                    3: [null,null,null,null,null], 4: [null,null,null,null,null],
+                    5: [null,null,null,null,null] };
+  state.quick = { Q1: null, Q2: null, Q3: '' };
+  state.open = ['', '', ''];
+  // clear all selected scale buttons
+  document.querySelectorAll('.scale-btn.selected').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('textarea').forEach(t => t.value = '');
+  // disable all next buttons
+  document.querySelectorAll('[id$="-next"]').forEach(b => b.disabled = true);
+  go('intro');
+}
+
+// =================== PROGRESS ===================
+function updateProgress() {
+  const prog = document.getElementById('progress');
+  const fill = document.getElementById('progress-fill');
+  const label = document.getElementById('progress-label');
+
+  let pct = 0;
+  let lbl = '前置';
+  let show = false;
+
+  const s = state.screen;
+
+  if (s === 'safety-check') { pct = 8; lbl = '前置 ・ 安全'; show = true; }
+  else if (s.startsWith('module-')) {
+    const n = parseInt(s.split('-')[1]);
+    pct = 16 + (n - 1) * 16;
+    lbl = `模块 ${n} / 5`;
+    show = true;
+  }
+  else if (s === 'result') { pct = 96; lbl = '结果'; show = true; }
+  else if (s === 'open') { pct = 100; lbl = '反思'; show = true; }
+  else if (s === 'end') { pct = 100; lbl = '完成'; show = true; }
+
+  prog.style.display = show ? 'flex' : 'none';
+  fill.style.width = pct + '%';
+  label.textContent = lbl;
+}
+
+// =================== SCALE RENDERING ===================
+function buildScale(container, key) {
+  container.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const b = document.createElement('button');
+    b.className = 'scale-btn';
+    b.textContent = i;
+    b.type = 'button';
+    b.setAttribute('aria-label', `${i} 分`);
+    b.onclick = () => {
+      // unselect siblings
+      container.querySelectorAll('.scale-btn').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected');
+      setValue(key, i);
+    };
+    container.appendChild(b);
+  }
+}
+
+function setValue(key, val) {
+  const parts = key.split('.');
+  if (parts[0] === 'safety') {
+    state.safety[parts[1]] = val;
+    checkSafetyComplete();
+  } else if (parts[0] === 'quick') {
+    state.quick[parts[1]] = val;
+    checkQuickComplete(parts[1]);
+  } else if (parts[0] === 'module') {
+    const m = parseInt(parts[1]);
+    const q = parseInt(parts[2]);
+    state.modules[m][q] = val;
+    checkModuleComplete(m);
+  }
+}
+
+function checkSafetyComplete() {
+  const done = state.safety.S1 !== null && state.safety.S2 !== null;
+  document.getElementById('safety-next').disabled = !done;
+  document.getElementById('safety-status').textContent = done ? '可以继续' : '两题都答完后继续';
+}
+
+function checkQuickComplete(q) {
+  if (q === 'Q1') {
+    document.getElementById('quick-1-next').disabled = state.quick.Q1 === null;
+  } else if (q === 'Q2') {
+    document.getElementById('quick-2-next').disabled = state.quick.Q2 === null;
+  }
+}
+
+function checkModuleComplete(m) {
+  const arr = state.modules[m];
+  const done = arr.every(v => v !== null);
+  const btn = document.getElementById('module-next');
+  const status = document.getElementById('module-status');
+  if (btn) {
+    btn.disabled = !done;
+    const filled = arr.filter(v => v !== null).length;
+    status.textContent = done ? '可以继续' : `已答 ${filled} / 5`;
+  }
+}
+
+// =================== EMPHASIS HELPER ===================
+// Wraps content inside 「」 with em tags, since these brackets already mark
+// conceptual emphasis in the source text.
+function emph(text) {
+  return text.replace(/「([^」]+)」/g, '「<em>$1</em>」');
+}
+
+// =================== MODULE RENDERING ===================
+function renderModule(n) {
+  const data = moduleData[n];
+  const container = document.getElementById('screen-module');
+  container.innerHTML = `
+    <span class="module-num">模块 ${n} / 5</span>
+    <h2 class="section">${data.title}</h2>
+    <p class="meta" style="margin-bottom:24px;">${data.sub}</p>
+    <div class="note">${emph(data.intro)}</div>
+    ${data.questions.map((q, i) => `
+      <div class="question">
+        <div class="q-num">第 ${i + 1} 题</div>
+        <div class="q-text">${q}</div>
+        <div class="scale" data-key="module.${n}.${i}"></div>
+        ${i === 0 ? '<div class="scale-labels"><span>完全不符合</span><span>非常符合</span></div>' : ''}
+      </div>
+    `).join('')}
+    <div class="nav">
+      <span class="nav-status" id="module-status">已答 0 / 5</span>
+      <button class="btn btn-arrow" id="module-next" disabled onclick="${n < 5 ? `go('module-${n + 1}')` : `go('result')`}">${n < 5 ? `进入模块 ${n + 1}` : '看结果'}</button>
+    </div>
+  `;
+  // wire up scales
+  container.querySelectorAll('.scale').forEach(sc => {
+    const k = sc.dataset.key;
+    buildScale(sc, k);
+    // restore previous value if any
+    const parts = k.split('.');
+    const m = parseInt(parts[1]);
+    const q = parseInt(parts[2]);
+    const v = state.modules[m][q];
+    if (v !== null) {
+      const btn = sc.children[v - 1];
+      if (btn) btn.classList.add('selected');
+    }
+  });
+  checkModuleComplete(n);
+}
+
+// =================== RESULT ===================
+function calculateResult() {
+  const sum = arr => arr.reduce((a, b) => a + b, 0);
+  const scores = {
+    1: sum(state.modules[1]),
+    2: sum(state.modules[2]),
+    3: sum(state.modules[3]),
+    4: sum(state.modules[4]),
+    5: sum(state.modules[5])
+  };
+
+  let type;
+  if (scores[1] >= 18) type = 1;
+  else if (scores[4] >= 18) type = 2;
+  else if (scores[3] >= 18) type = 3;
+  else if (scores[2] >= 18 && scores[5] >= 18) type = 4;
+  else if (scores[2] >= 18 && scores[5] <= 12) type = 5;
+  else type = 'mixed';
+
+  return { type, scores };
+}
+
+function renderResult() {
+  const { type, scores } = calculateResult();
+  const data = resultTypes[type];
+  const container = document.getElementById('screen-result');
+
+  const moduleTitles = { 1: '状态稳定度', 2: '情感事实识别', 3: '关系结构识别', 4: '自我审判识别', 5: '新现实清晰度' };
+
+  container.innerHTML = `
+    <div class="result-mark">你最接近的类型</div>
+    <span class="result-type-num">${data.num}</span>
+    <h2 class="result-name">${data.name}</h2>
+    <div class="result-summary">${data.summary}</div>
+
+    ${data.sections.map(s => `
+      <div class="result-section">
+        <h3>${s.h}</h3>
+        ${s.body}
+      </div>
+    `).join('')}
+
+    <div class="result-section">
+      <h3>各模块分数</h3>
+      <div class="score-table">
+        ${[1,2,3,4,5].map(i => `
+          <div class="score-row">
+            <span class="score-name">模块 ${i} <small>${moduleTitles[i]}</small></span>
+            <span class="score-val ${scores[i] >= 18 ? 'high' : ''}">${scores[i]} <small style="color:var(--mute);font-size:13px;font-style:italic;font-family:var(--num);">/ 25</small></span>
+          </div>
+        `).join('')}
+      </div>
+      <p class="meta" style="margin-top:16px;">「高分」≈ ≥ 18 分。请根据你最关心的那个模块，去看相应的类型描述。</p>
+    </div>
+
+    <div class="divider">○</div>
+
+    <p class="lede" style="font-size:15px;">
+      最后还有<em>三个开放问题</em>，写下来对你帮助会更大。也可以跳过。
+    </p>
+
+    <div class="nav">
+      <button class="btn-link" onclick="go('end')">直接结束</button>
+      <button class="btn btn-arrow" onclick="go('open')">写最后三个问题</button>
+    </div>
+  `;
+}
+
+// =================== QUICK RESULT ===================
+function showQuickResult() {
+  const q1 = state.quick.Q1, q2 = state.quick.Q2;
+  let name, body;
+
+  if (q1 <= 2 || q2 <= 2) {
+    name = '今晚<em>不做关系决定</em>。';
+    body = `
+      <p class="lede">
+        你刚才的回答说明：现在的你处在<em>「必须立刻让痛苦停下来」</em>的状态里。在这个状态下做出的任何关系决定——联系、拉黑、复合、彻底告别——都更接近<em>止痛行为，而不是清醒选择</em>。
+      </p>
+      <div class="result-section">
+        <h3>建议</h3>
+        <p>先做<em>一件具体的小事</em>——喝一杯水，洗个澡，躺下来。能睡着就睡。睡不着就把灯关到最暗，闭眼躺着也是一种休息。</p>
+        <p>等睡过一觉，<strong>明天再决定</strong>是否回来填完整版问卷。</p>
+      </div>
+      <div class="result-section">
+        <h3>关于第三题</h3>
+        <p>你刚才写的——「如果接下来 24 小时什么都不做，最坏的结果是什么」——这个问题的答案是<em>真的不可承受</em>，还是你<em>只是害怕承受</em>？这两者是不一样的。前者需要立刻行动，后者只需要先稳定。</p>
+      </div>
+    `;
+  } else {
+    name = '你处在<em>相对清醒</em>的位置。';
+    body = `
+      <p class="lede">
+        你的回答说明：你能区分<em>「我清楚地想这样」</em>和<em>「我必须立刻让痛苦停下来」</em>。这是一个相对清醒的位置——足以做出对自己负责的决定。
+      </p>
+      <div class="result-section">
+        <h3>建议</h3>
+        <p>如果你想做完完整版问卷（共 24 题），它会帮你把<em>状态、感情、关系结构、自我审判、新现实清晰度</em>这五层分别看一看。</p>
+        <p>如果你不想做完整版，那么——<strong>把刚才在第三题里写的那段，再读一遍</strong>。它通常已经包含了你需要的答案。</p>
+      </div>
+    `;
+  }
+
+  document.getElementById('quick-result-name').innerHTML = name;
+  document.getElementById('quick-result-body').innerHTML = body;
+  go('quick-result');
+}
+
+// =================== INIT ===================
+document.addEventListener('DOMContentLoaded', () => {
+  // wire up safety scales
+  document.querySelectorAll('#screen-safety-check .scale').forEach(sc => {
+    buildScale(sc, sc.dataset.key);
+  });
+  // wire up quick scales
+  document.querySelectorAll('[id^="quick-Q"][id$="-scale"]').forEach(sc => {
+    buildScale(sc, sc.dataset.key);
+  });
+  updateProgress();
+});
+</script>
+</body>
+</html>
